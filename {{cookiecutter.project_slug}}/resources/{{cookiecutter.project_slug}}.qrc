@@ -1,0 +1,16 @@
+<RCC>
+    <qresource prefix="/">
+        <file>../assets/favicon.ico</file>
+        <file>../assets/images/content_copy_FILL0_wght400_GRAD0_opsz24.svg</file>
+        <file>../assets/images/copy_all_FILL0_wght400_GRAD0_opsz24.svg</file>
+        <file>../assets/images/file_save_FILL0_wght400_GRAD0_opsz24.svg</file>
+        <file>../assets/images/folder_open_FILL0_wght400_GRAD0_opsz24.svg</file>
+        <file>../assets/images/help_FILL0_wght400_GRAD0_opsz24.svg</file>
+        <file>../assets/images/legend_toggle_FILL0_wght400_GRAD0_opsz24.svg</file>
+        <file>../assets/images/save_as_FILL0_wght400_GRAD0_opsz24.svg</file>
+        <file>../assets/images/save_FILL0_wght400_GRAD0_opsz24.svg</file>
+        <file>../assets/images/settings_FILL0_wght400_GRAD0_opsz24.svg</file>
+        <file>../assets/images/transform_FILL0_wght400_GRAD0_opsz24.svg</file>
+        <file>../VERSION.txt</file>
+    </qresource>
+</RCC>

@@ -1,0 +1,14 @@
+PySide6>=6.11.0
+{% if cookiecutter.use_loguru == "y" -%}
+loguru>=0.7.3
+{%- endif %}
+{% if cookiecutter.use_pyinstaller == "y" -%}
+pyinstaller>=6.19.0
+pyinstaller-versionfile>=3.1.0
+{%- endif %}
+{% if cookiecutter.docs_tool == "sphinx" -%}
+Sphinx>=9.1.0
+{%- elif cookiecutter.docs_tool == "mkdocs" -%}
+mkdocs>=1.5.0
+mkdocs-material>=9.0.0
+{%- endif %}

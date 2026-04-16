@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    runs-on: {% raw %}${{ matrix.os }}{% endraw %}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python-version: ["3.9", "3.10", "3.11", "3.12"]
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Python {% raw %}${{ matrix.python-version }}{% endraw %}
+      uses: actions/setup-python@v5
+      with:
+        python-version: {% raw %}${{ matrix.python-version }}{% endraw %}
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+        {% if cookiecutter.use_pytest == "y" -%}
+        pip install pytest pytest-qt
+        {%- endif %}
+
+    - name: Lint with flake8
+      run: |
+        pip install flake8
+        flake8 . --count --show-source --statistics
+
+    {% if cookiecutter.use_pytest == "y" -%}
+    - name: Test with pytest
+      run: |
+        pytest -v
+    {%- endif %}
+
+  build:
+    runs-on: ubuntu-latest
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.11"
+
+    - name: Install dependencies
+      run: |
+        pip install -r requirements.txt
+        {% if cookiecutter.use_pyinstaller == "y" -%}
+        pip install pyinstaller
+        {%- endif %}
+
+    {% if cookiecutter.use_pyinstaller == "y" -%}
+    - name: Build executable with PyInstaller
+      run: |
+        pyinstaller --name="{{ cookiecutter.project_name }}" --windowed main.py
+    {%- endif %}

@@ -1,0 +1,45 @@
+{
+    "project_name": "My PySide6 Application",
+    "project_slug": "{{ cookiecutter.project_name.lower().replace(' ', '_').replace('-', '_') }}",
+    "project_short_description": "A short description of the project.",
+    "version": "0.1.0",
+    "author_name": "Your Name",
+    "author_email": "your.email@example.com",
+    "github_username": "your_github_username",
+    "license": [
+        "MIT",
+        "BSD",
+        "GPLv3",
+        "Apache Software License 2.0",
+        "Not open source"
+    ],
+    "docs_tool": [
+        "mkdocs",
+        "sphinx",
+        "none"
+    ],
+    "use_pytest": "y",
+    "use_ci": [
+        "GitHub Actions",
+        "Travis CI",
+        "None"
+    ],
+    "python_version": "3.9",
+    "virtualenv_type": [
+        "venv",
+        "uv",
+        "conda",
+        "virtualenv",
+        "none"
+    ],
+    "use_pyinstaller": "y",
+    "use_precommit": "n",
+    "use_loguru": "y",
+    "use_qrc": "y",
+    "use_icons": "y",
+    "command_line_interface": [
+        "Click",
+        "Argparse",
+        "No command-line interface"
+    ]
+}

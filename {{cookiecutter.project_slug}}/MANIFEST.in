@@ -1,0 +1,7 @@
+include requirements.txt
+include README.md
+include VERSION.txt
+include LICENSE
+recursive-include assets *
+recursive-include resources *
+recursive-include scripts *.py

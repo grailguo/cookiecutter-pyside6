@@ -1,0 +1,78 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "{{ cookiecutter.project_slug }}"
+version = "{{ cookiecutter.version }}"
+description = "{{ cookiecutter.project_short_description }}"
+readme = "README.md"
+authors = [
+    {name = "{{ cookiecutter.author_name }}", email = "{{ cookiecutter.author_email }}"}
+]
+license = {text = "{{ cookiecutter.license }}"}
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Topic :: Software Development :: User Interfaces",
+    "License :: OSI Approved :: {{ cookiecutter.license }} License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Operating System :: OS Independent",
+]
+dependencies = [
+    "PySide6>=6.11.0",
+{% if cookiecutter.use_loguru == "y" -%}
+    "loguru>=0.7.3",
+{%- endif %}
+{% if cookiecutter.use_pyinstaller == "y" -%}
+    "pyinstaller>=6.19.0",
+    "pyinstaller-versionfile>=3.1.0",
+{%- endif %}
+]
+requires-python = ">={{ cookiecutter.python_version }}"
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0.0",
+    "black>=24.0.0",
+    "isort>=5.12.0",
+    "flake8>=6.0.0",
+    "mypy>=1.0.0",
+]
+docs = [
+{% if cookiecutter.docs_tool == "mkdocs" -%}
+    "mkdocs>=1.5.0",
+    "mkdocs-material>=9.0.0",
+{%- elif cookiecutter.docs_tool == "sphinx" -%}
+    "sphinx>=7.0.0",
+    "sphinx-rtd-theme>=1.0.0",
+{%- endif %}
+]
+
+[project.urls]
+Homepage = "https://github.com/{{ cookiecutter.github_username }}/{{ cookiecutter.project_slug }}"
+Repository = "https://github.com/{{ cookiecutter.github_username }}/{{ cookiecutter.project_slug }}.git"
+Issues = "https://github.com/{{ cookiecutter.github_username }}/{{ cookiecutter.project_slug }}/issues"
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["{{ cookiecutter.project_slug }}*"]
+exclude = ["tests*", "docs*", "build*", "dist*"]
+
+# PyInstaller configuration
+[tool.pyinstaller]
+console = false
+windowed = true
+name = "{{ cookiecutter.project_name }}"
+icon = "assets/favicon.ico"
+add-data = [
+    "assets;assets",
+    "resources;resources",
+]
