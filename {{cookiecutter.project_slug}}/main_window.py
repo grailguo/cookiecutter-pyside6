@@ -6,11 +6,11 @@ from pathlib import Path
 from config import AppSettings
 from utils import get_version
 from PySide6.QtCore import QSize, Qt
-from PySide6.QtGui import QIcon
-from PySide6.QtWidgets import (QAction, QFileDialog, QHBoxLayout, QLabel,
+from PySide6.QtWidgets import (QFileDialog, QHBoxLayout, QLabel,
                                QMainWindow, QMenuBar, QMessageBox,
                                QPushButton, QSizePolicy, QStatusBar, QToolBar,
                                QVBoxLayout, QWidget)
+from PySide6.QtGui import QAction
 
 {% if cookiecutter.use_qrc == "y" -%}
 # Import compiled Qt resources to register them with Qt
@@ -21,14 +21,20 @@ except ImportError:
     pass
 {%- endif %}
 
+{% if cookiecutter.use_icons == "y" -%}
+from icons import get_icon as get_font_icon
+{%- endif %}
+
 
 class MainWindow(QMainWindow):
     """Main application window."""
 
-    def __init__(self, settings: AppSettings):
+    def __init__(self, settings: AppSettings, material_symbols_family: str = "", noto_sans_sc_family: str = ""):
         super().__init__()
 
         self.settings = settings
+        self.material_symbols_family = material_symbols_family
+        self.noto_sans_sc_family = noto_sans_sc_family
 
         # Window properties
         self.setWindowTitle("{{ cookiecutter.project_name }}")
@@ -45,17 +51,15 @@ class MainWindow(QMainWindow):
         self.setup_connections()
 
     {% if cookiecutter.use_icons == "y" -%}
-    def get_icon(self, icon_name: str):
-        """Get QIcon from resources if available."""
-        try:
-            # Icons are available via Qt resource system after compilation
-            # Format: ":/assets/images/icon_name.svg"
-            icon_path = f":/assets/images/{icon_name}.svg"
-            icon = QIcon(icon_path)
-            if not icon.isNull():
-                return icon
-        except:
-            pass
+    def get_icon(self, icon_name: str, material_symbols_family: str = None):
+        """Get QIcon from Material Symbols font."""
+        if material_symbols_family is None:
+            material_symbols_family = self.material_symbols_family
+        return get_font_icon(icon_name, material_symbols_family)
+    {%- else %}
+    def get_icon(self, icon_name: str, material_symbols_family: str = None):
+        """Fallback method when icons disabled."""
+        from PySide6.QtGui import QIcon
         return QIcon()
     {%- endif %}
 
@@ -132,7 +136,7 @@ class MainWindow(QMainWindow):
         self.new_action.setShortcut("Ctrl+N")
         self.new_action.setStatusTip("Create a new document")
         {% if cookiecutter.use_icons == "y" -%}
-        self.new_action.setIcon(self.get_icon("file_save"))
+        self.new_action.setIcon(self.get_icon("file_save", self.material_symbols_family))
         {%- endif %}
         file_menu.addAction(self.new_action)
 
@@ -140,7 +144,7 @@ class MainWindow(QMainWindow):
         self.open_action.setShortcut("Ctrl+O")
         self.open_action.setStatusTip("Open an existing document")
         {% if cookiecutter.use_icons == "y" -%}
-        self.open_action.setIcon(self.get_icon("folder_open"))
+        self.open_action.setIcon(self.get_icon("folder_open", self.material_symbols_family))
         {%- endif %}
         file_menu.addAction(self.open_action)
 
@@ -148,7 +152,7 @@ class MainWindow(QMainWindow):
         self.save_action.setShortcut("Ctrl+S")
         self.save_action.setStatusTip("Save the current document")
         {% if cookiecutter.use_icons == "y" -%}
-        self.save_action.setIcon(self.get_icon("save"))
+        self.save_action.setIcon(self.get_icon("save", self.material_symbols_family))
         {%- endif %}
         file_menu.addAction(self.save_action)
 
@@ -166,7 +170,7 @@ class MainWindow(QMainWindow):
         self.cut_action.setShortcut("Ctrl+X")
         self.cut_action.setStatusTip("Cut selected content")
         {% if cookiecutter.use_icons == "y" -%}
-        self.cut_action.setIcon(self.get_icon("content_copy"))
+        self.cut_action.setIcon(self.get_icon("content_cut", self.material_symbols_family))
         {%- endif %}
         edit_menu.addAction(self.cut_action)
 
@@ -174,7 +178,7 @@ class MainWindow(QMainWindow):
         self.copy_action.setShortcut("Ctrl+C")
         self.copy_action.setStatusTip("Copy selected content")
         {% if cookiecutter.use_icons == "y" -%}
-        self.copy_action.setIcon(self.get_icon("copy_all"))
+        self.copy_action.setIcon(self.get_icon("copy_all", self.material_symbols_family))
         {%- endif %}
         edit_menu.addAction(self.copy_action)
 
@@ -208,7 +212,7 @@ class MainWindow(QMainWindow):
         self.about_action = QAction("&About", self)
         self.about_action.setStatusTip("Show information about the application")
         {% if cookiecutter.use_icons == "y" -%}
-        self.about_action.setIcon(self.get_icon("help"))
+        self.about_action.setIcon(self.get_icon("help", self.material_symbols_family))
         {%- endif %}
         help_menu.addAction(self.about_action)
 
@@ -231,6 +235,11 @@ class MainWindow(QMainWindow):
         """Setup the status bar."""
         self.status_bar_label = QLabel("Ready")
         self.statusBar().addWidget(self.status_bar_label)
+
+        # Add permanent version label on the right side
+        version_label = QLabel(f"Version: {get_version()}")
+        version_label.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
+        self.statusBar().addPermanentWidget(version_label)
 
     def setup_connections(self):
         """Setup signal-slot connections."""

@@ -102,3 +102,6 @@ $RECYCLE.BIN/
 # Test generation directories
 test_generation/
 test_output/
+
+# Local test scripts
+test_font_icons.py

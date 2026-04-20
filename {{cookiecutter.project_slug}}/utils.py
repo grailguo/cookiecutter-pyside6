@@ -52,6 +52,15 @@ def load_qresource_file(resource_path: str) -> Optional[bytes]:
 
 def get_version() -> str:
     """Get the application version."""
+    {% if cookiecutter.use_qrc == "y" -%}
+    version_data = load_qresource_file(":/VERSION.txt")
+    if version_data:
+        try:
+            return version_data.decode("utf-8").strip()
+        except UnicodeDecodeError:
+            pass
+    {%- endif %}
+
     version_file = get_resource_path("VERSION.txt")
     if version_file.exists():
         return version_file.read_text().strip()

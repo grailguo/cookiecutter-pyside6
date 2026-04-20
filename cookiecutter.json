@@ -24,7 +24,7 @@
         "Travis CI",
         "None"
     ],
-    "python_version": "3.9",
+    "python_version": "3.13",
     "virtualenv_type": [
         "venv",
         "uv",
@@ -41,5 +41,11 @@
         "Click",
         "Argparse",
         "No command-line interface"
+    ],
+    "_copy_without_render": [
+        "*.pyc",
+        "*.so",
+        "*.pyd",
+        "rc_*.py"
     ]
 }
