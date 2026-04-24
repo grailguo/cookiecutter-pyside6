@@ -274,7 +274,7 @@ Icons are stored as SVG files in `assets/images/`. To add new icons:
 2. Update `resources/{{ cookiecutter.project_slug }}.qrc`
 3. Recompile resources with:
    ```bash
-   pyside6-rcc resources/{{cookiecutter.project_slug}}.qrc -o {{cookiecutter.project_slug}}/rc_{{cookiecutter.project_slug}}.py
+   pyside6-rcc resources/{{cookiecutter.project_slug}}.qrc -o rc_{{cookiecutter.project_slug}}.py
    ```
 
 Note: Resource compilation is automatically handled by post-generation hooks when using the template.
@@ -332,8 +332,8 @@ The executable will be created in `dist/{{ cookiecutter.project_slug }}/` direct
 ### Brand new Packaging
 
 ```powershell
-# Compile resources/{{cookiecutter.project_slug}}.qrc to {{cookiecutter.project_slug}}/rc_{{cookiecutter.project_slug}}.py
-.venv\Scripts\pyside6-rcc -o {{cookiecutter.project_slug}}/rc_{{cookiecutter.project_slug}}.py resources/{{cookiecutter.project_slug}}.qrc
+# Compile resources/{{cookiecutter.project_slug}}.qrc to rc_{{cookiecutter.project_slug}}.py
+.venv\Scripts\pyside6-rcc -o rc_{{cookiecutter.project_slug}}.py resources/{{cookiecutter.project_slug}}.qrc
 ```
 
 ```powershell

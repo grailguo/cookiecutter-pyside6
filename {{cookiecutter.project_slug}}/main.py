@@ -64,10 +64,10 @@ logging.basicConfig(handlers=[InterceptHandler()], level=logging.WARNING)
 
 {% if cookiecutter.use_qrc == "y" -%}
 try:
-    from {{cookiecutter.project_slug}} import rc_{{cookiecutter.project_slug}}
+    import rc_{{cookiecutter.project_slug}}
     print("[OK] Qt resources loaded")
 except ImportError:
-    print("[WARN] Qt resources not compiled. Run: pyside6-rcc resources/{{cookiecutter.project_slug}}.qrc -o {{cookiecutter.project_slug}}/rc_{{cookiecutter.project_slug}}.py")
+    print("[WARN] Qt resources not compiled. Run: pyside6-rcc resources/{{cookiecutter.project_slug}}.qrc -o rc_{{cookiecutter.project_slug}}.py")
 {%- endif %}
 
 {% if cookiecutter.use_icons == "y" -%}

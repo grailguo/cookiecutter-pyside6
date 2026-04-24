@@ -15,7 +15,7 @@ from PySide6.QtGui import QAction
 {% if cookiecutter.use_qrc == "y" -%}
 # Import compiled Qt resources to register them with Qt
 try:
-    from {{cookiecutter.project_slug}} import rc_{{cookiecutter.project_slug}}
+    import rc_{{cookiecutter.project_slug}}
 except ImportError:
     # Resources not compiled yet - icons will use fallback
     pass

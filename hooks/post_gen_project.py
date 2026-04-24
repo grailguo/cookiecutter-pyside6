@@ -94,7 +94,7 @@ def compile_resources():
         return
 
     qrc_file = 'resources/{{ cookiecutter.project_slug }}.qrc'
-    output_file = '{{ cookiecutter.project_slug }}/rc_{{ cookiecutter.project_slug }}.py'
+    output_file = 'rc_{{ cookiecutter.project_slug }}.py'
 
     if not os.path.exists(qrc_file):
         print(f"[WARN]  QRC file not found: {qrc_file}")
