@@ -5,6 +5,7 @@
 ## Features
 
 - Modern PySide6-based GUI application
+- UI type: {{ cookiecutter.ui_type }}
 - Cross-platform compatibility (Windows, macOS, Linux)
 - Professional modular architecture with separation of concerns
 - **Theming system** with light/dark theme support
@@ -121,7 +122,11 @@
 ├── {{ cookiecutter.project_slug }}/    # Main package
 │   ├── __init__.py       # Package initialization
 │   ├── main.py          # Application entry point
+{% if cookiecutter.ui_type == "QtQuick (QML)" -%}
+│   ├── main.qml         # QtQuick QML entry file
+{%- else -%}
 │   ├── main_window.py   # Main window implementation
+{%- endif %}
 │   ├── config.py        # Settings management (AppSettings wrapper)
 │   ├── themes.py        # Light/dark theme stylesheets
 │   ├── translations.py  # Internationalization support

@@ -6,27 +6,49 @@
 import sys
 from pathlib import Path
 
+from utils import get_version
+
+{% if cookiecutter.ui_type == "QtQuick (QML)" -%}
+from PySide6.QtCore import QUrl
+from PySide6.QtGui import QGuiApplication
+from PySide6.QtQml import QQmlApplicationEngine
+
+
+def main():
+    """Main entry point for the QtQuick application."""
+    app = QGuiApplication(sys.argv)
+    app.setApplicationName("{{ cookiecutter.project_name }}")
+    app.setApplicationVersion(get_version())
+    app.setOrganizationName("{{ cookiecutter.author_name.replace(' ', '') }}")
+
+    engine = QQmlApplicationEngine()
+    qml_path = Path(__file__).resolve().with_name("main.qml")
+    engine.load(QUrl.fromLocalFile(str(qml_path)))
+
+    if not engine.rootObjects():
+        sys.exit(-1)
+
+    sys.exit(app.exec())
+
+{% else -%}
 from main_window import MainWindow
 from config import AppSettings
 from themes import apply_theme
 from translations import setup_translations
-from utils import get_version
 from PySide6.QtWidgets import QApplication
 
 {% if cookiecutter.use_loguru == "y" -%}
 from loguru import logger
 import logging
 
-# Configure loguru to intercept standard logging
+
 class InterceptHandler(logging.Handler):
     def emit(self, record):
-        # Get corresponding Loguru level if it exists
         try:
             level = logger.level(record.levelname).name
         except ValueError:
             level = record.levelno
 
-        # Find caller from where originated the logged message
         frame, depth = logging.currentframe(), 2
         while frame.f_code.co_filename == logging.__file__:
             frame = frame.f_back
@@ -36,12 +58,11 @@ class InterceptHandler(logging.Handler):
             level, record.getMessage()
         )
 
-# Intercept standard logging
+
 logging.basicConfig(handlers=[InterceptHandler()], level=logging.WARNING)
 {%- endif %}
 
 {% if cookiecutter.use_qrc == "y" -%}
-# Import compiled Qt resources
 try:
     from {{cookiecutter.project_slug}} import rc_{{cookiecutter.project_slug}}
     print("[OK] Qt resources loaded")
@@ -52,6 +73,7 @@ except ImportError:
 {% if cookiecutter.use_icons == "y" -%}
 from PySide6.QtGui import QFontDatabase
 from icons import load_material_symbols_font
+
 
 def setup_application_font_icons() -> tuple[str, str]:
     """Load application fonts from Qt resources and return their families."""
@@ -78,31 +100,23 @@ def setup_application_font_icons() -> tuple[str, str]:
 
 
 def main():
-    """Main entry point for the application."""
+    """Main entry point for the QtWidgets application."""
     app = QApplication(sys.argv)
 
-    # Setup translations
     setup_translations(app)
-
-    # Set application properties
     app.setApplicationName("{{ cookiecutter.project_name }}")
     app.setApplicationVersion(get_version())
     app.setOrganizationName("{{ cookiecutter.author_name.replace(' ', '') }}")
 
     {% if cookiecutter.use_icons == "y" -%}
-    # Load application fonts
     material_symbols_family, noto_sans_sc_family = setup_application_font_icons()
     if not material_symbols_family:
         print("[WARN] Failed to load Material Symbols font")
     {%- endif %}
 
-    # Initialize settings
     settings = AppSettings()
-
-    # Apply theme
     apply_theme(app, settings.get_theme())
 
-    # Create and show main window
     {% if cookiecutter.use_icons == "y" -%}
     window = MainWindow(settings, material_symbols_family, noto_sans_sc_family)
     {%- else %}
@@ -110,8 +124,8 @@ def main():
     {%- endif %}
     window.show()
 
-    # Run the application
     sys.exit(app.exec())
+{% endif %}
 
 
 if __name__ == "__main__":

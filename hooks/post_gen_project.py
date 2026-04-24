@@ -2,6 +2,20 @@ import os
 import subprocess
 
 
+def remove_unused_ui_files():
+    """Remove template files that do not match the selected UI type."""
+    ui_type = '{{ cookiecutter.ui_type }}'
+
+    if ui_type == 'QtQuick (QML)':
+        unused_file = 'main_window.py'
+    else:
+        unused_file = 'main.qml'
+
+    if os.path.exists(unused_file):
+        os.remove(unused_file)
+        print(f"[OK] Removed unused UI file: {unused_file}")
+
+
 def init_git():
     """Initialize git repo and create initial commit"""
     try:
@@ -190,6 +204,7 @@ def display_next_steps():
 if __name__ == '__main__':
     print("\n[RUNNING] Running post-generation hooks...")
 
+    remove_unused_ui_files()
     init_git()
     create_virtual_env()
     install_precommit()

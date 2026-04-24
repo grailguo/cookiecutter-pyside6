@@ -1,32 +1,57 @@
 """Tests for the main application."""
 
+{% if cookiecutter.ui_type == "QtQuick (QML)" -%}
 import sys
+from pathlib import Path
+
 import pytest
-from PySide6.QtWidgets import QApplication
+from PySide6.QtCore import QUrl
+from PySide6.QtGui import QGuiApplication
+from PySide6.QtQml import QQmlApplicationEngine
+
+
+@pytest.fixture
+def app():
+    """Provide a QGuiApplication instance."""
+    application = QGuiApplication.instance() or QGuiApplication(sys.argv)
+    yield application
+
+
+def test_qml_file_exists():
+    """Ensure main.qml exists for the QtQuick project type."""
+    qml_file = Path(__file__).resolve().parents[1] / "main.qml"
+    assert qml_file.exists()
+
+
+def test_qml_engine_loads(app):
+    """Ensure QML can be loaded by QQmlApplicationEngine."""
+    engine = QQmlApplicationEngine()
+    qml_file = Path(__file__).resolve().parents[1] / "main.qml"
+    engine.load(QUrl.fromLocalFile(str(qml_file)))
+    assert engine.rootObjects()
+{% else -%}
+import sys
+
+import pytest
 from PySide6.QtCore import QSettings
-from main_window import MainWindow
+from PySide6.QtWidgets import QApplication
+
 from config import AppSettings
+from main_window import MainWindow
 
 
 @pytest.fixture
 def app():
     """Provide a QApplication instance."""
-    # Ensure only one QApplication is created
-    if not QApplication.instance():
-        application = QApplication(sys.argv)
-    else:
-        application = QApplication.instance()
+    application = QApplication.instance() or QApplication(sys.argv)
     yield application
-    # Cleanup if needed
 
 
 @pytest.fixture
 def settings():
-    """Provide a AppSettings instance for testing."""
-    # Use a test-specific subclass to avoid interfering with real settings
+    """Provide an AppSettings instance for testing."""
     class TestAppSettings(AppSettings):
         def __init__(self):
-            # Override to use test organization/application names
             self.settings = QSettings("TestOrg", "TestApp")
 
     return TestAppSettings()
@@ -49,15 +74,9 @@ def test_window_title(app, settings):
 def test_settings_persistence(app, settings):
     """Test that settings can be saved and restored."""
     window = MainWindow(settings)
-
-    # Save geometry
     geometry = window.saveGeometry()
     settings.set_window_geometry(geometry)
-
-    # Restore geometry
     window.restore_geometry()
-
-    # Verify settings were used
     assert settings.get_window_geometry() is not None
 
 
@@ -66,46 +85,37 @@ def test_menu_bar_exists(app, settings):
     window = MainWindow(settings)
     menu_bar = window.menuBar()
     assert menu_bar is not None
-
-    # Check for expected menus
-    menus = [menu_bar.actionAt(i).text() for i in range(menu_bar.actions().count())]
-    assert any("File" in menu for menu in menus if menu)
+    assert any("File" in action.text() for action in menu_bar.actions())
 
 
 def test_recent_files(app, settings):
     """Test recent files functionality."""
-    # Initially should be empty
     recent = settings.get_recent_files()
     assert len(recent) == 0
 
-    # Add a file
     settings.add_recent_file("/path/to/file1.txt")
     recent = settings.get_recent_files()
     assert len(recent) == 1
     assert recent[0] == "/path/to/file1.txt"
 
-    # Add another file
     settings.add_recent_file("/path/to/file2.txt")
     recent = settings.get_recent_files()
     assert len(recent) == 2
-    assert recent[0] == "/path/to/file2.txt"  # Most recent first
+    assert recent[0] == "/path/to/file2.txt"
     assert recent[1] == "/path/to/file1.txt"
 
-    # Adding duplicate moves to front
     settings.add_recent_file("/path/to/file1.txt")
     recent = settings.get_recent_files()
     assert len(recent) == 2
     assert recent[0] == "/path/to/file1.txt"
     assert recent[1] == "/path/to/file2.txt"
 
-    # Limit to max files (default 10)
     for i in range(15):
         settings.add_recent_file(f"/path/to/file{i}.txt")
     recent = settings.get_recent_files()
     assert len(recent) == 10
     assert recent[0] == "/path/to/file14.txt"
 
-    # Clear recent files
     settings.clear_recent_files()
     recent = settings.get_recent_files()
     assert len(recent) == 0
@@ -113,14 +123,9 @@ def test_recent_files(app, settings):
 
 def test_theme_settings(app, settings):
     """Test theme get/set."""
-    # Default theme should be light
     assert settings.get_theme() == "light"
-
-    # Set to dark
     settings.set_theme("dark")
     assert settings.get_theme() == "dark"
-
-    # Set back to light
     settings.set_theme("light")
     assert settings.get_theme() == "light"
 
@@ -128,14 +133,15 @@ def test_theme_settings(app, settings):
 def test_translations(app, settings):
     """Test translation setup doesn't crash."""
     from translations import setup_translations
-    # Should not raise exception
+
     setup_translations(app)
 
 
 def test_apply_theme(app, settings):
     """Test theme application doesn't crash."""
     from themes import apply_theme
-    # Apply both themes
+
     apply_theme(app, "light")
     apply_theme(app, "dark")
     apply_theme(app, "light")
+{% endif %}

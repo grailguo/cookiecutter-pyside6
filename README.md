@@ -40,6 +40,7 @@ You'll be prompted to enter project details:
 - **project_name**: Your application's name
 - **project_slug**: Python module name (auto-generated)
 - **project_short_description**: Brief description
+- **ui_type**: UI framework type (`QtWindow (QtWidgets)` or `QtQuick (QML)`)
 - **version**: Initial version (default: 0.1.0)
 - **author_name**: Your name
 - **author_email**: Your email
@@ -64,7 +65,8 @@ You'll be prompted to enter project details:
 ├── assets/                 # Application assets (icons, images)
 ├── resources/              # Qt resource files (.qrc)
 ├── main.py                # Application entry point
-├── main_window.py         # Main window implementation
+├── main_window.py         # Main window implementation (QtWidgets mode)
+├── main.qml               # QML entry file (QtQuick mode)
 ├── requirements.txt       # Project dependencies
 ├── pyproject.toml        # Build system configuration
 ├── README.md             # Project documentation
